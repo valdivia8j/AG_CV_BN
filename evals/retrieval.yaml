@@ -1,0 +1,59 @@
+# Pregunta → ids de chunk esperados (un acierto en top-5 cuenta). Un id terminado en ":" es prefijo.
+- query: ¿Qué hiciste con OCR para avalúos inmobiliarios?
+  expected: ["highlight:EmpresaEjemplo-junior:proyecto-6", "project:proyecto-6:"]
+- query: migración de SAS 9 a SAS Viya
+  expected: ["highlight:EmpresaEjemplo-senior:migracion-sas-viya", "skills:analitica-y-sas"]
+- query: experiencia con Kubernetes y Docker
+  expected: ["skills:ingenieria-y-despliegue", "highlight:EmpresaEjemplo-junior:proyecto-6", "project:proyecto-6:"]
+- query: ¿Qué estudiaste? maestría
+  expected: ["education:0"]
+- query: certificación de machine learning en SAS Viya
+  expected: ["cert:0"]
+- query: chatbot de quejas de usuarios
+  expected: ["highlight:EmpresaEjemplo-senior:proyecto-1", "project:proyecto-1:"]
+- query: tableros de InstitutoEjemplo
+  expected: ["highlight:EmpresaEjemplo-junior:tableros-InstitutoEjemplo"]
+- query: visión computacional para credenciales INE
+  expected: ["highlight:EmpresaEjemplo-junior:ine"]
+- query: riesgo de mercado VaR CVaR
+  expected: ["skills:modelado-financiero"]
+- query: ¿Cuál es tu puesto actual en EmpresaEjemplo?
+  expected: ["role:EmpresaEjemplo-senior"]
+- query: extracción de facturas y portal de autoservicio
+  expected: ["highlight:EmpresaEjemplo-senior:proyecto-3"]
+- query: clasificador de temas en redes sociales
+  expected: ["highlight:EmpresaEjemplo-senior:proyecto-4"]
+- query: LLM para encuestas manuscritas
+  expected: ["highlight:EmpresaEjemplo-junior:proyecto-5", "project:proyecto-5:"]
+- query: experiencia en Empresa Anterior
+  expected: ["role:ti-capital-humano", "highlight:ti-capital-humano:"]
+- query: ¿Qué lenguajes de programación dominas?
+  expected: ["skills:lenguajes"]
+- query: IBM Cloud watsonx
+  expected: ["skills:nube-y-datos"]
+- query: perfil profesional y años de experiencia
+  expected: ["profile"]
+- query: diplomado en finanzas
+  expected: ["cert:1"]
+- query: análisis de planos y renders
+  expected: ["highlight:EmpresaEjemplo-senior:proyecto-2", "project:proyecto-2:"]
+- query: Tell me about your OCR experience
+  expected: ["highlight:EmpresaEjemplo-junior:proyecto-6", "project:proyecto-6:", "highlight:EmpresaEjemplo-junior:proyecto-5"]
+- query: bases de datos SQL Server
+  expected: ["skills:bases-de-datos"]
+- query: modelo de deceso de patrones
+  expected: ["highlight:EmpresaEjemplo-senior:deceso-patrones"]
+# --- Paráfrasis reales: sin solapamiento léxico con el título del chunk esperado. ---
+# BM25 puede fallar aquí; son los casos que el modo híbrido (Voyage) debe ganar (T22).
+- query: ¿Has trabajado con visión por computadora?
+  expected: ["highlight:EmpresaEjemplo-junior:ine", "skills:ia-y-machine-learning"]
+- query: ¿Has trabajado en banca?
+  expected: ["skills:modelado-financiero", "profile", "highlight:EmpresaEjemplo-senior:migracion-sas-viya"]
+- query: Do you have a graduate degree?
+  expected: ["education:0"]
+- query: Have you built conversational assistants?
+  expected: ["highlight:EmpresaEjemplo-senior:proyecto-1", "highlight:EmpresaEjemplo-senior:proyecto-2", "project:proyecto-1:", "project:proyecto-2:"]
+- query: ¿Sabes trabajar con contenedores?
+  expected: ["skills:ingenieria-y-despliegue"]
+- query: How do you explain model behavior to decision makers?
+  expected: ["highlight:ti-capital-humano:interpretacion"]

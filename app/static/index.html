@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#181211">
+  <title>Agente de CV · Nombre Ejemplo</title>
+  <meta name="description" content="Asistente de IA que responde sobre la trayectoria profesional de Nombre Ejemplo.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/chat.css">
+  <script src="/static/md.js" defer></script>
+  <script src="/static/util.js" defer></script>
+  <script src="/static/chat.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#input">Ir al mensaje</a>
+  <div class="app" id="app">
+    <aside class="sidebar" id="sidebar" aria-label="Conversaciones">
+      <div class="brand">
+        <span class="monogram" aria-hidden="true">JV</span>
+        <span class="brand-name">Agente de CV</span>
+        <button class="icon-btn collapse" id="collapse" type="button" aria-label="Ocultar barra lateral" aria-controls="sidebar" aria-expanded="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
+        </button>
+      </div>
+      <button class="nav-btn" id="new-chat" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        Nueva conversación
+      </button>
+      <h2 class="group-label">Hoy</h2>
+      <ul class="history" id="history"></ul>
+      <button class="nav-btn muted-btn" id="clear-all" type="button" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>
+        Borrar conversaciones
+      </button>
+      <button class="nav-btn muted-btn" id="about-btn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+        Sobre este agente
+      </button>
+    </aside>
+    <div class="scrim" id="scrim" hidden></div>
+
+    <main class="main" id="main">
+      <header class="topbar">
+        <button class="icon-btn menu" id="open-sidebar" type="button" aria-label="Abrir conversaciones" aria-controls="sidebar" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <button class="icon-btn expand" id="expand" type="button" aria-label="Mostrar barra lateral" aria-controls="sidebar" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
+        </button>
+        <div class="agent-pill"><span class="status-dot" aria-hidden="true"></span>Nombre Ejemplo · Científico de Datos Senior</div>
+      </header>
+
+      <div class="stage">
+        <section class="empty" id="empty" aria-labelledby="greeting">
+          <h1 class="greeting" id="greeting">Hola</h1>
+          <p class="subtitle">Soy el asistente de IA de Nombre Ejemplo. Pregúntame sobre su experiencia, habilidades, proyectos y formación.</p>
+          <div class="chips" id="chips" role="group" aria-label="Preguntas sugeridas">
+            <button class="chip" type="button">Cuéntame sobre ti</button>
+            <button class="chip" type="button">¿Qué hiciste en tu último rol?</button>
+            <button class="chip" type="button">¿Cuál es tu experiencia con IA?</button>
+            <button class="chip" type="button">Háblame de un proyecto de IA</button>
+            <button class="chip" type="button">¿Qué tecnologías dominas?</button>
+          </div>
+        </section>
+
+        <section class="thread" id="thread" aria-label="Conversación" hidden></section>
+        <p class="sr-only" id="live" role="status" aria-live="polite" aria-atomic="true"></p>
+
+        <form class="composer" id="composer">
+          <label class="sr-only" for="input">Mensaje para el agente</label>
+          <textarea id="input" rows="1" maxlength="4000" placeholder="Envía un mensaje al agente de CV…" autocomplete="off"></textarea>
+          <button class="send" id="send" type="submit" aria-label="Enviar mensaje">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+          </button>
+          <button class="send stop" id="stop" type="button" aria-label="Detener respuesta" hidden>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>
+          </button>
+        </form>
+        <p class="disclaimer">Asistente de IA que responde con el perfil de Nombre Ejemplo. Puede cometer errores: verifica la información importante.</p>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="about" aria-labelledby="about-title">
+    <h2 id="about-title">Sobre este agente</h2>
+    <p>Es un asistente de IA que responde en nombre de Nombre Ejemplo usando únicamente su CV y sus fichas de proyecto. Si algo no está en esas fuentes, te lo dirá.</p>
+    <ul>
+      <li><strong>Modelo:</strong> un modelo de lenguaje, a través de un endpoint compatible con Open Responses.</li>
+      <li><strong>Privacidad:</strong> las conversaciones se guardan como máximo 24 horas para dar continuidad y no se usan cookies. En tu navegador solo se conserva el historial de esta pestaña.</li>
+      <li><strong>Contacto directo:</strong> contacto@example.com</li>
+    </ul>
+    <form method="dialog"><button class="chip" type="submit">Entendido</button></form>
+  </dialog>
+</body>
+</html>

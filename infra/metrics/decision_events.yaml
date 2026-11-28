@@ -1,0 +1,14 @@
+description: Eventos de decisión del agente (guardrails, degradaciones, fallbacks)
+filter: >-
+  resource.type="cloud_run_revision" AND resource.labels.service_name="cv-agent" AND
+  jsonPayload.event=("guardrail.injection_suspected" OR "guardrail.output_redacted" OR "retrieval.degraded"
+  OR "model.alias_fallback" OR "tool_choice.unsatisfied" OR "response.failed")
+metricDescriptor:
+  metricKind: DELTA
+  valueType: INT64
+  unit: "1"
+  labels:
+    - key: event
+      valueType: STRING
+labelExtractors:
+  event: EXTRACT(jsonPayload.event)

@@ -1,0 +1,94 @@
+# Evals end-to-end (T23) contra un despliegue. Solo manual: la condición del provider de WIF
+# rechaza el evento `schedule`, así que programarlo exigiría ampliar esa condición (ver ADR-024).
+# Es un no-op mientras `evals/run_evals.py` no exista en el repo.
+name: evals
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: URL base del agente (por ejemplo https://cv-agent-xxxx.a.run.app)
+        required: true
+      judge:
+        description: Usar juez LLM
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+env:
+  UV_LOCKED: "1" # un uv.lock desactualizado hace fallar el job en vez de re-bloquearse en silencio
+
+concurrency:
+  group: evals
+  cancel-in-progress: false
+
+jobs:
+  evals:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      # Las acciones de terceros que manejan credenciales o secretos están fijadas a un SHA (el tag va
+      # en el comentario); Dependabot las mantiene. actions/* siguen por versión mayor.
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: guard
+        run: |
+          if test -f evals/run_evals.py; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "evals/run_evals.py aún no existe (T23): no hay nada que ejecutar."
+          fi
+      - if: steps.guard.outputs.ready == 'true'
+        uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5.4.2
+        with:
+          version: "0.13.10"
+          enable-cache: false
+      - if: steps.guard.outputs.ready == 'true'
+        run: uv sync
+      - if: steps.guard.outputs.ready == 'true'
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed # v2.1.13
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOYER_SA }}
+      - id: secrets
+        if: steps.guard.outputs.ready == 'true'
+        uses: google-github-actions/get-secretmanager-secrets@2b5f97c5a4b9c105e64646762ad4fc3f5128e6f5 # v2.2.5
+        with:
+          secrets: |-
+            anthropic:${{ vars.GCP_PROJECT_ID }}/anthropic-api-key
+            voyage:${{ vars.GCP_PROJECT_ID }}/voyage-api-key
+      - name: Índice local (da las fuentes al juez)
+        if: steps.guard.outputs.ready == 'true'
+        env:
+          VOYAGE_API_KEY: ${{ steps.secrets.outputs.voyage }}
+        run: uv run python scripts/build_index.py --out index
+      - name: Evals end-to-end
+        if: steps.guard.outputs.ready == 'true'
+        env:
+          # Las entradas del usuario van por variables de entorno, nunca interpoladas en el script.
+          AGENT_URL: ${{ inputs.url }}
+          JUDGE: ${{ inputs.judge }}
+          EVAL_API_KEY: ${{ secrets.SMOKE_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ steps.secrets.outputs.anthropic }}
+        run: |
+          # Solo Cloud Run: evita que quien lance el workflow mande EVAL_API_KEY a un host arbitrario.
+          if ! printf '%s' "$AGENT_URL" | grep -Eq '^https://[a-z0-9-]+(\.[a-z0-9-]+)*\.run\.app(/.*)?$'; then
+            echo "url debe ser https://<servicio>.run.app" >&2
+            exit 2
+          fi
+          if [ "$JUDGE" = "true" ]; then FLAG=--judge; else FLAG=--no-judge; fi
+          uv run python evals/run_evals.py --url "$AGENT_URL" "$FLAG"
+      - if: always() && steps.guard.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-results
+          path: evals/results/
+          if-no-files-found: ignore

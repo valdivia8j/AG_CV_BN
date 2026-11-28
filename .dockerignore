@@ -1,0 +1,31 @@
+# Contexto de build estricto: solo entra lo que la imagen necesita
+# (pyproject.toml, uv.lock, app/, knowledge/ e index/). Nada de secretos ni datos personales.
+.git
+.github
+.gitattributes
+.gitignore
+.pre-commit-config.yaml
+.venv
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/credentials*.json
+**/*-sa-key.json
+**/gha-creds-*.json
+dat
+docs
+tests
+evals
+evals/results
+infra
+scripts
+.superpowers
+.claude
+CLAUDE.md
+README.md
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.mypy_cache
+.ruff_cache

@@ -1,0 +1,8 @@
+# Mantiene las reglas por defecto de gitleaks y permite solo el placeholder de ejemplo
+# `cvk_live_local` que aparece en los documentos del plan (no es una credencial).
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Placeholder de ejemplo en la documentación"
+regexes = ['''cvk_live_local''']

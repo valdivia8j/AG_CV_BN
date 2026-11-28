@@ -1,0 +1,32 @@
+# Perfil de EJEMPLO (persona ficticia). Sustitúyelo por el tuyo: copia este archivo, edítalo y
+# reconstruye el índice con `uv run python scripts/build_index.py`.
+# Fechas en formato YYYY-MM; end: null = "actualidad".
+name: Ada Ejemplo Prueba
+preferred_name: Ada Ejemplo
+headline: Ingeniera de Datos | Plataformas de IA
+location: Ciudad Ejemplo
+contact:
+  email: contacto@example.com
+  linkedin: null
+profile: >-
+  Persona ficticia usada como ejemplo del formato. Describe aquí, en dos o tres frases, tu perfil
+  profesional público.
+roles:
+  - id: empresa-actual
+    title: Ingeniera de Datos Senior
+    company: Empresa Ejemplo
+    context: Proyectos para clientes
+    start: "2024-01"
+    end: null
+    highlights:
+      - id: proyecto-demo
+        title: Proyecto de demostración
+        project_ref: proyecto-demo
+        text: >-
+          Descripción breve y pública de un proyecto de ejemplo.
+education:
+  - degree: Licenciatura de Ejemplo
+    institution: Universidad de Ejemplo
+certifications: []
+skills:
+  Lenguajes: [Python, SQL]

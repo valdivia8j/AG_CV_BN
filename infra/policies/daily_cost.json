@@ -1,0 +1,19 @@
+{
+  "displayName": "cv-agent: costo estimado 24 h sobre el umbral diario (USD)",
+  "documentation": {
+    "content": "El costo estimado de las ultimas 24 h supera COST_PLACEHOLDER USD (variable COST_ALERT_USD de infra/monitoring.sh).",
+    "mimeType": "text/markdown"
+  },
+  "combiner": "OR",
+  "conditions": [
+    {
+      "displayName": "costo 24 h",
+      "conditionPrometheusQueryLanguage": {
+        "query": "sum(increase(logging_googleapis_com:user_cv_agent_response_cost_usd_sum[24h])) > COST_PLACEHOLDER",
+        "duration": "0s",
+        "evaluationInterval": "300s"
+      }
+    }
+  ],
+  "notificationChannels": ["CHANNEL_PLACEHOLDER"]
+}

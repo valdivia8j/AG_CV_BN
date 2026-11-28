@@ -1,0 +1,15 @@
+{
+  "displayName": "cv-agent: tasa de 5xx > 5% (5 min)",
+  "combiner": "OR",
+  "conditions": [
+    {
+      "displayName": "ratio 5xx",
+      "conditionPrometheusQueryLanguage": {
+        "query": "sum(rate(run_googleapis_com:request_count{monitored_resource=\"cloud_run_revision\",service_name=\"cv-agent\",response_code_class=\"5xx\"}[5m])) / sum(rate(run_googleapis_com:request_count{monitored_resource=\"cloud_run_revision\",service_name=\"cv-agent\"}[5m])) > 0.05",
+        "duration": "0s",
+        "evaluationInterval": "60s"
+      }
+    }
+  ],
+  "notificationChannels": ["CHANNEL_PLACEHOLDER"]
+}

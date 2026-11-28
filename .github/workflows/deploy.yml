@@ -1,0 +1,115 @@
+# Despliegue a Cloud Run: solo push a main (o ejecución manual) y siempre vía WIF (sin llaves JSON).
+# La condición del provider de WIF (infra/bootstrap.sh) solo acepta este repo, refs/heads/main y
+# los eventos push/workflow_dispatch; cualquier otro disparador falla en la autenticación.
+# Flujo: tests -> índice con Voyage + puerta híbrida -> imagen -> revisión etiquetada sin tráfico
+# -> smoke test sobre el tag -> promoción del tráfico. Si algo falla antes de la promoción, el
+# tráfico sigue en la revisión anterior (el rollback es innecesario). Ver ADR-024.
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  REGION: us-central1
+  SERVICE: cv-agent
+  UV_LOCKED: "1" # un uv.lock desactualizado hace fallar el job en vez de re-bloquearse en silencio
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # Las acciones de terceros que manejan credenciales o secretos están fijadas a un SHA (el tag va
+      # en el comentario); Dependabot las mantiene. actions/* siguen por versión mayor.
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5.4.2
+        with:
+          version: "0.13.10"
+          enable-cache: false
+      - run: uv sync
+      - run: uv run ruff check .
+      - run: uv run mypy app
+      - run: uv run pytest -q
+
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write # solo este job pide el token OIDC para WIF
+    env:
+      GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5.4.2
+        with:
+          version: "0.13.10"
+          enable-cache: false # sin caché compartida en un job con credenciales de despliegue
+      - run: uv sync
+
+      - id: auth
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed # v2.1.13
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOYER_SA }}
+      - uses: google-github-actions/setup-gcloud@e427ad8a34f8676edf47cf7d7925499adf3eb74f # v2.2.1
+      - id: secrets
+        uses: google-github-actions/get-secretmanager-secrets@2b5f97c5a4b9c105e64646762ad4fc3f5128e6f5 # v2.2.5
+        with:
+          secrets: |-
+            voyage:${{ vars.GCP_PROJECT_ID }}/voyage-api-key
+
+      - name: Construir índice (Voyage) y puerta de recuperación híbrida
+        env:
+          VOYAGE_API_KEY: ${{ steps.secrets.outputs.voyage }}
+        # recall@5 >= 0.85 (medido 1.00). El eval sale con 2 si algún caso degrada a BM25.
+        run: |
+          uv run python scripts/build_index.py --out index
+          uv run python evals/run_retrieval_eval.py --index index --mode hybrid --threshold 0.85
+
+      - id: meta
+        run: |
+          echo "tag=sha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          echo "image=${REGION}-docker.pkg.dev/${GCP_PROJECT_ID}/cv-agent/cv-agent:${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+
+      - name: Build y push a Artifact Registry
+        env:
+          IMAGE: ${{ steps.meta.outputs.image }}
+        run: |
+          gcloud auth configure-docker "${REGION}-docker.pkg.dev" --quiet
+          docker build -t "$IMAGE" .
+          docker push "$IMAGE"
+
+      - name: Deploy (revisión etiquetada, sin tráfico si el servicio ya existe)
+        env:
+          IMAGE: ${{ steps.meta.outputs.image }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          # Variable opcional del repo: así el pipeline no devuelve a 0 un min-instances subido a mano.
+          # deploy.sh la valida como entero.
+          MIN_INSTANCES: ${{ vars.MIN_INSTANCES || '0' }}
+        run: bash scripts/deploy.sh "$IMAGE" "$TAG"
+
+      - name: Smoke test contra la revisión etiquetada
+        env:
+          SMOKE_API_KEY: ${{ secrets.SMOKE_API_KEY }}
+        run: uv run python scripts/smoke_test.py --url "$(cat .tag_url)"
+
+      - name: Promover la revisión al 100 % del tráfico
+        env:
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: gcloud run services update-traffic "$SERVICE" --region "$REGION" --to-tags "${TAG}=100"
