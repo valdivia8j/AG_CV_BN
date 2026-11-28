@@ -35,7 +35,7 @@ jobs:
     steps:
       # Las acciones de terceros que manejan credenciales o secretos están fijadas a un SHA (el tag va
       # en el comentario); Dependabot las mantiene. actions/* siguen por versión mayor.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - id: guard
