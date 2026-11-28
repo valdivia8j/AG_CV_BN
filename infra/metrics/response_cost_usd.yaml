@@ -1,0 +1,9 @@
+description: Costo estimado por respuesta (USD)
+filter: resource.type="cloud_run_revision" AND resource.labels.service_name="cv-agent" AND jsonPayload.event="response.completed"
+metricDescriptor:
+  metricKind: DELTA
+  valueType: DISTRIBUTION
+  unit: "1"
+valueExtractor: EXTRACT(jsonPayload.cost_usd)
+bucketOptions:
+  exponentialBuckets: {numFiniteBuckets: 30, growthFactor: 2, scale: 0.0001}

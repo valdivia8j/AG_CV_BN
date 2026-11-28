@@ -1,0 +1,16 @@
+{
+  "displayName": "cv-agent",
+  "mosaicLayout": {
+    "columns": 12,
+    "tiles": [
+      {"width": 6, "height": 4, "widget": {"title": "Requests por minuto", "xyChart": {"dataSets": [{"plotType": "LINE", "timeSeriesQuery": {"prometheusQuery": "sum(rate(run_googleapis_com:request_count{monitored_resource=\"cloud_run_revision\",service_name=\"cv-agent\"}[5m])) * 60"}}]}}},
+      {"xPos": 6, "width": 6, "height": 4, "widget": {"title": "Respuestas 5xx por minuto", "xyChart": {"dataSets": [{"plotType": "LINE", "timeSeriesQuery": {"prometheusQuery": "sum(rate(run_googleapis_com:request_count{monitored_resource=\"cloud_run_revision\",service_name=\"cv-agent\",response_code_class=\"5xx\"}[5m])) * 60"}}]}}},
+      {"yPos": 4, "width": 6, "height": 4, "widget": {"title": "Latencia p50/p95 (ms)", "xyChart": {"dataSets": [
+        {"plotType": "LINE", "legendTemplate": "p50", "timeSeriesQuery": {"prometheusQuery": "histogram_quantile(0.5, sum by (le) (rate(logging_googleapis_com:user_cv_agent_response_latency_ms_bucket[5m])))"}},
+        {"plotType": "LINE", "legendTemplate": "p95", "timeSeriesQuery": {"prometheusQuery": "histogram_quantile(0.95, sum by (le) (rate(logging_googleapis_com:user_cv_agent_response_latency_ms_bucket[5m])))"}}]}}},
+      {"xPos": 6, "yPos": 4, "width": 6, "height": 4, "widget": {"title": "TTFT p95 (ms)", "xyChart": {"dataSets": [{"plotType": "LINE", "timeSeriesQuery": {"prometheusQuery": "histogram_quantile(0.95, sum by (le) (rate(logging_googleapis_com:user_cv_agent_response_ttft_ms_bucket[5m])))"}}]}}},
+      {"yPos": 8, "width": 6, "height": 4, "widget": {"title": "Costo estimado acumulado 24 h (USD)", "xyChart": {"dataSets": [{"plotType": "LINE", "timeSeriesQuery": {"prometheusQuery": "sum(increase(logging_googleapis_com:user_cv_agent_response_cost_usd_sum[24h]))"}}]}}},
+      {"xPos": 6, "yPos": 8, "width": 6, "height": 4, "widget": {"title": "Eventos de decisión por hora", "xyChart": {"dataSets": [{"plotType": "STACKED_BAR", "timeSeriesQuery": {"prometheusQuery": "sum by (event) (increase(logging_googleapis_com:user_cv_agent_decision_events[1h]))"}}]}}}
+    ]
+  }
+}

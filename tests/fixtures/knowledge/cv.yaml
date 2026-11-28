@@ -1,0 +1,29 @@
+name: Ana Prueba Ejemplo
+preferred_name: Ana Prueba
+headline: Ingeniera de Datos
+location: Ciudad de Prueba
+contact:
+  email: ana@example.com
+  linkedin: null
+profile: Ingeniera de datos de prueba.
+roles:
+  - id: rol-a
+    title: Ingeniera de Datos
+    company: Empresa A
+    context: null
+    start: "2024-02"
+    end: null
+    highlights:
+      - id: hl-a
+        title: Pipeline de prueba
+        project_ref: proj-a
+        text: Construí un pipeline de prueba con Python.
+education:
+  - degree: Licenciatura de Prueba
+    institution: Universidad de Prueba
+certifications:
+  - name: Certificación de Prueba
+    issuer: Emisor
+    verify_url: null
+skills:
+  Lenguajes: [Python, SQL]

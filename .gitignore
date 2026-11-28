@@ -1,0 +1,63 @@
+# ── Secretos y configuración local (NUNCA versionar) ──────────────
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+credentials*.json
+service-account*.json
+*-sa-key.json
+gha-creds-*.json
+.gcloud/
+
+# ── Datos personales originales ──────────────────────────────────
+# El CV fuente (.docx) no se versiona; la fuente de verdad versionada
+# es knowledge/cv.yaml (solo información pública).
+dat/
+
+# ── Artefactos generados ─────────────────────────────────────────
+# El índice vectorial se construye en CI (scripts/build_index.py).
+index/
+evals/results/*
+!evals/results/.gitkeep
+
+# ── Python ───────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.python-version
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# ── Herramientas / editores / SO ────────────────────────────────
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Claude Code (configuración local del usuario) ─────────────────
+.claude/settings.local.json
+
+# ── Docker / logs ─────────────────────────────────────────────────
+*.log
+docker-compose.override.yml
+
+# Scratch del flujo con subagentes
+.superpowers/
+
+# Salida de scripts/deploy.sh (URL de la revisión etiquetada)
+.tag_url
